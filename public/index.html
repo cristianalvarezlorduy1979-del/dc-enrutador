@@ -1492,6 +1492,42 @@
       if (monDate) monDate.value = today;
       if (enrDate) enrDate.value = today;
 
+      // SSO: Detección de pase directo desde el Portal Central
+      try {
+        const hash = window.location.hash || '';
+        if (hash && hash.includes('sso=')) {
+          const match = hash.match(/sso=([^&]+)/);
+          if (match && match[1]) {
+            const jsonStr = decodeURIComponent(escape(atob(decodeURIComponent(match[1]))));
+            const ssoData = JSON.parse(jsonStr);
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+            }
+            if (ssoData && ssoData.u && ssoData.p && (Date.now() - ssoData.t < 300000)) {
+              const res = await window.FirebaseService.login(ssoData.u, ssoData.p);
+              currentUser = res;
+              localStorage.setItem('enrutador_session_user', JSON.stringify(res));
+              isMasterImpersonating = false;
+              localStorage.removeItem('enrutador_master_impersonating');
+              if (res.role === 'master') {
+                showMasterView();
+                return;
+              } else if (res.role === 'driver') {
+                window.location.href = res.redirectUrl || '/conductor.html';
+                return;
+              } else {
+                currentCompany = res.company;
+                localStorage.setItem('enrutador_session_company', JSON.stringify(res.company));
+                checkAndShowCompanyPortal(res.company);
+                return;
+              }
+            }
+          }
+        }
+      } catch (eSSO) {
+        console.warn('Aviso SSO en DC Enrutador:', eSSO);
+      }
+
       // Requisito: Siempre iniciar en la pantalla de bienvenida / login limpio
       showLoginView();
     });
@@ -1750,7 +1786,7 @@
       currentUser = null;
       currentCompany = null;
       isMasterImpersonating = false;
-      showLoginView();
+      window.location.href = 'https://dcasesoriaslatam.com';
     }
 
     function returnToMasterView() {
