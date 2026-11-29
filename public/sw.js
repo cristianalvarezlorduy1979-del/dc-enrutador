@@ -1,5 +1,5 @@
 // Service Worker para soporte PWA y funcionamiento ágil en celulares
-const CACHE_NAME = 'enrutador-pwa-v17';
+const CACHE_NAME = 'enrutador-pwa-v18';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

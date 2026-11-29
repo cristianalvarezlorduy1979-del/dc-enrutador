@@ -267,30 +267,62 @@
   </div>
 
   <!-- ======================================================== -->
-  <!-- VISTA 2: PANTALLA DE CONTRATO VENCIDO (BLOQUEO TEMPORAL) -->
+  <!-- VISTA 2: PANTALLA DE CONTRATO VENCIDO (BLOQUEO POR FALTA DE PAGO) -->
   <!-- ======================================================== -->
-  <div id="view-expired" class="hidden min-h-screen w-full flex items-center justify-center p-6 bg-slate-100">
-    <div class="max-w-md w-full bg-white rounded-3xl p-8 shadow-2xl text-center space-y-5 border border-rose-100">
-      <div class="w-20 h-20 mx-auto rounded-3xl bg-rose-50 text-rose-600 flex items-center justify-center text-3xl border border-rose-200">
-        <i class="fa-solid fa-calendar-xmark"></i>
+  <div id="view-expired" class="hidden min-h-screen w-full flex items-center justify-center p-4 sm:p-6 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-950">
+    <div class="max-w-lg w-full bg-white rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-6 border border-slate-100 relative overflow-hidden">
+      <!-- Decoración superior corporativa -->
+      <div class="absolute -top-16 -right-16 w-36 h-36 bg-rose-500/10 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-16 -left-16 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+      <!-- Icono Alerta / Bloqueo -->
+      <div class="w-20 h-20 mx-auto rounded-3xl bg-rose-50 text-rose-600 flex items-center justify-center text-3xl border border-rose-200 shadow-inner">
+        <i class="fa-solid fa-lock"></i>
       </div>
-      <div>
-        <span class="px-3 py-1 rounded-full text-xs font-bold uppercase bg-rose-100 text-rose-800">Contrato Suspendido / Vencido</span>
-        <h2 class="text-2xl font-black text-slate-900 mt-2" id="expiredCompanyName">Empresa</h2>
-        <p class="text-xs text-slate-500 mt-1" id="expiredDateText">Tu contrato de servicio finalizó el YYYY-MM-DD</p>
+
+      <div class="space-y-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-rose-100 text-rose-800 border border-rose-200">
+          <i class="fa-solid fa-circle-exclamation text-rose-600"></i> Servicio Suspendido por Falta de Pago
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight" id="expiredCompanyName">Empresa</h2>
+        <p class="text-xs sm:text-sm text-slate-500 font-medium" id="expiredDateText">Tu fecha de corte fue el YYYY-MM-DD y el periodo de gracia de 5 días ha finalizado.</p>
       </div>
 
-      <p class="text-sm text-slate-600 leading-relaxed">
-        Para reactivar tu servicio en <b>DC Enrutador</b> y continuar planificando rutas y monitoreando entregas, comunícate con la administración de <b>DC Asesorías</b> para renovar tu suscripción (30 días, 3 meses, 6 meses o 1 año).
-      </p>
+      <!-- Tarjeta de Liquidación de Mensualidad -->
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 text-left space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-500 font-semibold">Concepto del servicio:</span>
+          <span class="font-bold text-slate-800">Mensualidad DC Enrutador</span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-500 font-semibold">Valor mensual a pagar:</span>
+          <span class="font-extrabold text-emerald-700 text-sm">$250.000 COP</span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-500 font-semibold">Estado actual:</span>
+          <span class="font-bold text-rose-600">Suspendido por corte + 5 días</span>
+        </div>
+        <div class="pt-2 border-t border-slate-200 text-[11px] text-slate-500 leading-relaxed">
+          Para reactivar el acceso completo al sistema, la planificación de rutas y la aplicación móvil de conductores, realiza tu pago en el portal corporativo oficial de <b>DC Asesorías</b>.
+        </div>
+      </div>
 
-      <a id="expiredWhatsappBtn" href="https://wa.me/573104567890?text=Hola%20DC%20Asesorías,%20deseo%20renovar%20el%20contrato%20de%20mi%20empresa" target="_blank" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2">
-        <i class="fa-brands fa-whatsapp text-lg"></i>
-        <span>Contactar a DC Asesorías por WhatsApp</span>
-      </a>
+      <!-- Botones de Acción: Portal Corporativo y WhatsApp -->
+      <div class="space-y-2.5 pt-1">
+        <a id="expiredPortalBtn" href="https://dcasesoriaslatam.com" target="_blank" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-credit-card text-base"></i>
+          <span>Pagar en el Portal Corporativo (dcasesoriaslatam.com)</span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-80"></i>
+        </a>
 
-      <button onclick="handleLogout()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs">
-        Cerrar Sesión / Volver
+        <a id="expiredWhatsappBtn" href="https://wa.me/573104567890?text=Hola%20DC%20Asesorías,%20deseo%20pagar%20la%20mensualidad%20de%20mi%20empresa" target="_blank" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-xs shadow flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
+          <span>Reportar Pago o Soporte por WhatsApp</span>
+        </a>
+      </div>
+
+      <button onclick="handleLogout()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
+        <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i> Cerrar Sesión / Volver
       </button>
     </div>
   </div>
@@ -492,6 +524,9 @@
     </header>
 
     <main class="max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+      <!-- BANNER DE ALERTA DE PAGO Y CORTE (5 DÍAS ANTES O PERIODO DE GRACIA) -->
+      <div id="companyPaymentAlertContainer" class="hidden mb-6"></div>
+
       <!-- TAB MONITOREO -->
       <div id="compTab-monitoreo" class="space-y-6">
         <div class="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
@@ -936,15 +971,15 @@
         <!-- Duración del Contrato -->
         <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 space-y-1.5">
           <label class="block text-xs font-black text-amber-900 uppercase">
-            <i class="fa-solid fa-clock-rotate-left mr-1"></i> Duración del Contrato Inicial *
+            <i class="fa-solid fa-clock-rotate-left mr-1"></i> Plan de Contrato Mensual ($250.000 COP) *
           </label>
           <select id="mCompanyContractPlan" class="w-full border border-amber-300 bg-white rounded-xl px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none">
-            <option value="30_days">30 Días (1 Mes)</option>
-            <option value="3_months">3 Meses (Trimestral)</option>
-            <option value="6_months">6 Meses (Semestral)</option>
-            <option value="1_year">1 Año (Anual)</option>
+            <option value="monthly" selected>⭐ Mensualidad Estándar — $250.000 COP / mes</option>
+            <option value="3_months">Trimestral (3 Meses) — $750.000 COP</option>
+            <option value="6_months">Semestral (6 Meses) — $1.500.000 COP</option>
+            <option value="1_year">Anual (1 Año) — $3.000.000 COP</option>
           </select>
-          <p class="text-[11px] text-amber-700 font-medium">El sistema calculará automáticamente la fecha de vencimiento y activará la cuenta.</p>
+          <p class="text-[11px] text-amber-800 font-medium">Tarifa mensual de $250.000 COP con aviso 5 días antes del corte y 5 días de gracia antes de suspensión.</p>
         </div>
 
         <div class="flex justify-end space-x-2 pt-2 border-t">
@@ -969,20 +1004,26 @@
 
       <div class="space-y-2 text-left">
         <label class="block text-xs font-bold text-slate-600 uppercase">Selecciona el periodo a extender:</label>
-        <button onclick="executeContractRenewal('30_days')" class="w-full p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition flex items-center justify-between text-xs font-bold">
-          <span>+ 30 Días (1 Mes)</span>
+        <button onclick="executeContractRenewal('monthly')" class="w-full p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50/60 hover:bg-emerald-100/70 transition flex items-center justify-between text-xs font-extrabold text-emerald-900 shadow-xs">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-calendar-check"></i></span>
+            <div>
+              <p class="leading-tight">+ 1 Mes (Mensualidad)</p>
+              <p class="text-[10px] text-emerald-700 font-semibold">$250.000 COP</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">Recomendado</span>
+        </button>
+        <button onclick="executeContractRenewal('3_months')" class="w-full p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-slate-50 transition flex items-center justify-between text-xs font-bold text-slate-700">
+          <span>+ 3 Meses (Trimestral) • $750.000</span>
           <i class="fa-solid fa-chevron-right text-slate-400"></i>
         </button>
-        <button onclick="executeContractRenewal('3_months')" class="w-full p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition flex items-center justify-between text-xs font-bold">
-          <span>+ 3 Meses (Trimestral)</span>
+        <button onclick="executeContractRenewal('6_months')" class="w-full p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-slate-50 transition flex items-center justify-between text-xs font-bold text-slate-700">
+          <span>+ 6 Meses (Semestral) • $1.500.000</span>
           <i class="fa-solid fa-chevron-right text-slate-400"></i>
         </button>
-        <button onclick="executeContractRenewal('6_months')" class="w-full p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition flex items-center justify-between text-xs font-bold">
-          <span>+ 6 Meses (Semestral)</span>
-          <i class="fa-solid fa-chevron-right text-slate-400"></i>
-        </button>
-        <button onclick="executeContractRenewal('1_year')" class="w-full p-3 rounded-xl border border-emerald-300 bg-emerald-50/30 hover:bg-emerald-50 transition flex items-center justify-between text-xs font-bold text-emerald-800">
-          <span>+ 1 Año Completo</span>
+        <button onclick="executeContractRenewal('1_year')" class="w-full p-2.5 rounded-xl border border-amber-300 bg-amber-50/40 hover:bg-amber-50 transition flex items-center justify-between text-xs font-bold text-amber-900">
+          <span>+ 1 Año Completo • $3.000.000</span>
           <i class="fa-solid fa-star text-amber-500"></i>
         </button>
       </div>
@@ -1555,10 +1596,14 @@
       document.getElementById('view-master').classList.add('hidden');
       document.getElementById('view-company').classList.add('hidden');
 
-      document.getElementById('expiredCompanyName').innerText = company.name;
-      document.getElementById('expiredDateText').innerText = `Tu contrato finalizó el ${contract.endDate}`;
-      const msg = encodeURIComponent(`Hola DC Asesorías, deseo renovar el contrato de mi empresa: ${company.name} (ID: ${company.id})`);
-      document.getElementById('expiredWhatsappBtn').href = `https://wa.me/573104567890?text=${msg}`;
+      const nameEl = document.getElementById('expiredCompanyName');
+      const dateEl = document.getElementById('expiredDateText');
+      if (nameEl) nameEl.innerText = company.name;
+      if (dateEl) dateEl.innerText = `Fecha de corte: ${contract.cutDate || contract.endDate} • Periodo de gracia de 5 días expirado el ${contract.graceEndDate}`;
+
+      const msg = encodeURIComponent(`Hola DC Asesorías, deseo realizar el pago de la mensualidad ($250.000 COP) de mi empresa: ${company.name} (ID: ${company.id || company.code}) para reactivar el servicio de DC Enrutador.`);
+      const waBtn = document.getElementById('expiredWhatsappBtn');
+      if (waBtn) waBtn.href = `https://wa.me/573104567890?text=${msg}`;
     }
 
     function showCompanyPortal(company, contract) {
@@ -1573,19 +1618,85 @@
       const badgeText = document.getElementById('companyContractBadgeText');
       const planText = document.getElementById('companyPlanText');
       const endDateText = document.getElementById('companyEndDateText');
+      const alertContainer = document.getElementById('companyPaymentAlertContainer');
 
-      if (days <= 5) {
+      // Actualizar badge en cabecera
+      if (contract.isInGrace) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-800 border border-orange-300 shadow-xs animate-pulse';
+        if (badgeText) badgeText.innerText = `⚠️ En periodo de gracia (${contract.graceDaysRemaining}d para suspensión)`;
+        else badge.innerText = `⚠️ En periodo de gracia (${contract.graceDaysRemaining}d para suspensión)`;
+      } else if (contract.isDueSoon) {
         badge.className = 'inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 shadow-xs';
-        if (badgeText) badgeText.innerText = `⚠️ Vence en ${days} días (${contract.endDate})`;
-        else badge.innerText = `⚠️ Vence en ${days} días (${contract.endDate})`;
+        if (badgeText) badgeText.innerText = `🔔 Vence en ${days} días (${contract.cutDate || contract.endDate})`;
+        else badge.innerText = `🔔 Vence en ${days} días (${contract.cutDate || contract.endDate})`;
       } else {
         badge.className = 'inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300/80 shadow-xs';
         if (badgeText) badgeText.innerText = `Contrato Activo (${days} días restantes)`;
         else badge.innerText = `🟢 Contrato Activo (${days} días restantes)`;
       }
 
+      // Renderizar Banner de Notificación de Cobro y Periodo de Gracia
+      if (alertContainer) {
+        if (contract.isInGrace) {
+          const waGraceMsg = encodeURIComponent(`Hola DC Asesorías, reporto pago de mensualidad de ${company.name} (en periodo de gracia).`);
+          alertContainer.innerHTML = `
+            <div class="bg-gradient-to-r from-orange-500 via-amber-600 to-rose-600 text-white p-4 sm:p-5 rounded-2xl shadow-lg border border-orange-400/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-xl shrink-0">
+                  <i class="fa-solid fa-triangle-exclamation text-yellow-200 animate-bounce"></i>
+                </div>
+                <div>
+                  <h4 class="font-black text-sm sm:text-base leading-tight">⚠️ AVISO URGENTE: Periodo de Gracia Activo — Te quedan ${contract.graceDaysRemaining} día(s)</h4>
+                  <p class="text-xs text-orange-50 mt-1 leading-relaxed">
+                    Tu fecha de corte fue el <b>${contract.cutDate || contract.endDate}</b>. El valor de tu mensualidad es de <b>${contract.monthlyFeeFormatted || '$250.000 COP'}</b>. Si no se registra el pago en los próximos ${contract.graceDaysRemaining} día(s), el sistema se bloqueará automáticamente el <b>${contract.graceEndDate}</b>.
+                  </p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0 w-full md:w-auto">
+                <a href="https://dcasesoriaslatam.com" target="_blank" class="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-white text-orange-950 font-black text-xs shadow-md hover:bg-orange-50 active:scale-95 flex items-center justify-center gap-1.5 transition">
+                  <i class="fa-solid fa-credit-card text-emerald-600"></i> Pagar en Portal Corporativo
+                </a>
+                <a href="https://wa.me/573104567890?text=${waGraceMsg}" target="_blank" class="px-3.5 py-2.5 rounded-xl bg-black/20 hover:bg-black/30 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                  <i class="fa-brands fa-whatsapp text-emerald-300"></i> Notificar Pago
+                </a>
+              </div>
+            </div>
+          `;
+          alertContainer.classList.remove('hidden');
+        } else if (contract.isDueSoon) {
+          const waDueMsg = encodeURIComponent(`Hola DC Asesorías, reporto pago anticipado de mensualidad de ${company.name}.`);
+          alertContainer.innerHTML = `
+            <div class="bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-300/90 p-4 rounded-2xl shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg shrink-0">
+                  <i class="fa-solid fa-bell"></i>
+                </div>
+                <div>
+                  <h4 class="font-extrabold text-amber-950 text-sm leading-tight">🔔 Recordatorio: Tu mensualidad vence en ${days} día(s)</h4>
+                  <p class="text-xs text-amber-800 mt-0.5">
+                    Fecha de corte: <b>${contract.cutDate || contract.endDate}</b> • Valor mensual: <b>${contract.monthlyFeeFormatted || '$250.000 COP'}</b>. Paga a tiempo para evitar entrar en periodo de gracia o suspensión del servicio.
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 w-full md:w-auto">
+                <a href="https://dcasesoriaslatam.com" target="_blank" class="w-full md:w-auto px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs flex items-center justify-center gap-1.5 transition">
+                  <i class="fa-solid fa-credit-card"></i> Pagar en Portal Corporativo
+                </a>
+                <a href="https://wa.me/573104567890?text=${waDueMsg}" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                  <i class="fa-brands fa-whatsapp text-emerald-600"></i> WhatsApp
+                </a>
+              </div>
+            </div>
+          `;
+          alertContainer.classList.remove('hidden');
+        } else {
+          alertContainer.innerHTML = '';
+          alertContainer.classList.add('hidden');
+        }
+      }
+
       if (planText) planText.innerText = `Plan: ${formatPlanName(contract.plan)}`;
-      if (endDateText) endDateText.innerText = `Vence: ${contract.endDate}`;
+      if (endDateText) endDateText.innerText = `Corte: ${contract.cutDate || contract.endDate}`;
 
       // Dirección y Teléfono de la Empresa en la Cabecera
       const addrEl = document.getElementById('companyAddressText');
@@ -1621,11 +1732,12 @@
 
     function formatPlanName(plan) {
       switch (plan) {
-        case '30_days': return '30 Días';
-        case '3_months': return '3 Meses';
-        case '6_months': return '6 Meses';
-        case '1_year': return '1 Año';
-        default: return '30 Días';
+        case 'monthly':
+        case '30_days': return 'Mensual ($250.000 COP)';
+        case '3_months': return 'Trimestral ($750.000 COP)';
+        case '6_months': return 'Semestral ($1.500.000 COP)';
+        case '1_year': return 'Anual ($3.000.000 COP)';
+        default: return 'Mensual ($250.000 COP)';
       }
     }
 
@@ -1811,9 +1923,9 @@
 
     function renderMasterMetrics() {
       const total = masterCompaniesList.length;
-      const active = masterCompaniesList.filter(c => !c.contract.isExpired).length;
-      const expiring = masterCompaniesList.filter(c => !c.contract.isExpired && c.contract.daysRemaining <= 10).length;
-      const expired = masterCompaniesList.filter(c => c.contract.isExpired).length;
+      const active = masterCompaniesList.filter(c => !c.contract.isBlocked && !c.contract.isInGrace && !c.contract.isDueSoon).length;
+      const expiring = masterCompaniesList.filter(c => !c.contract.isBlocked && (c.contract.isDueSoon || c.contract.isInGrace)).length;
+      const expired = masterCompaniesList.filter(c => c.contract.isBlocked).length;
 
       document.getElementById('masterMetricTotal').innerText = total;
       document.getElementById('masterMetricActive').innerText = active;
@@ -1841,16 +1953,20 @@
 
       tbody.innerHTML = filtered.map(c => {
         const contract = c.contract;
-        const isExp = contract.isExpired;
+        const isBlocked = contract.isBlocked;
+        const isInGrace = contract.isInGrace;
+        const isDueSoon = contract.isDueSoon;
         const days = contract.daysRemaining;
 
         let badge = '';
-        if (isExp) {
-          badge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Vencido</span>`;
-        } else if (days <= 10) {
-          badge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Vence en ${days}d</span>`;
+        if (isBlocked) {
+          badge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200"><i class="fa-solid fa-lock mr-1"></i> Bloqueada (+5d)</span>`;
+        } else if (isInGrace) {
+          badge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-orange-100 text-orange-800 border border-orange-200 animate-pulse"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Gracia (${contract.graceDaysRemaining}d)</span>`;
+        } else if (isDueSoon) {
+          badge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200"><i class="fa-solid fa-clock mr-1"></i> Vence en ${days}d</span>`;
         } else {
-          badge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Activo (${days}d)</span>`;
+          badge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-check mr-1"></i> Al día (${days}d)</span>`;
         }
 
         return `
@@ -1863,13 +1979,16 @@
               <p class="font-medium text-slate-800 text-xs flex items-center gap-1.5"><i class="fa-regular fa-envelope text-blue-500"></i> ${c.email || 'Sin correo'}</p>
               <p class="text-xs text-slate-500 font-mono flex items-center gap-1.5 mt-0.5"><i class="fa-solid fa-key text-amber-500"></i> ${c.password || '123456'}</p>
             </td>
-            <td class="px-5 py-3 font-semibold text-slate-700 text-xs">${formatPlanName(contract.plan)}</td>
             <td class="px-5 py-3 text-xs">
-              <p class="text-slate-500">Inicio: ${contract.startDate}</p>
-              <p class="font-bold text-slate-800">Vence: ${contract.endDate}</p>
+              <p class="font-bold text-slate-800">${formatPlanName(contract.plan)}</p>
+              <p class="text-[11px] font-extrabold text-emerald-700 mt-0.5">${contract.monthlyFeeFormatted || '$250.000 COP'}</p>
             </td>
-            <td class="px-5 py-3 font-bold text-xs ${isExp ? 'text-rose-600' : days <= 10 ? 'text-amber-600' : 'text-emerald-600'}">
-              ${isExp ? '0 días' : `${days} días`}
+            <td class="px-5 py-3 text-xs">
+              <p class="text-slate-500">Corte: <span class="font-semibold text-slate-700">${contract.cutDate || contract.endDate}</span></p>
+              <p class="text-[11px] text-slate-400">Gracia hasta: ${contract.graceEndDate}</p>
+            </td>
+            <td class="px-5 py-3 font-bold text-xs ${isBlocked ? 'text-rose-600' : isInGrace ? 'text-orange-600' : isDueSoon ? 'text-amber-600' : 'text-emerald-600'}">
+              ${isBlocked ? 'Bloqueada' : isInGrace ? `Gracia: ${contract.graceDaysRemaining}d` : `${days} días`}
             </td>
             <td class="px-5 py-3">${badge}</td>
             <td class="px-5 py-3 text-right space-x-1.5 whitespace-nowrap">

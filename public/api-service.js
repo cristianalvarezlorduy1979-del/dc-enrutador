@@ -139,19 +139,71 @@ window.ApiService = {
   checkContractStatus(company) {
     const today = new Date().toISOString().split('T')[0];
     const defaultFuture = '2028-12-31';
-    const endDate = company.contractEndDate || defaultFuture;
-    const isExpired = (today > endDate && !!company.contractEndDate) || company.status === 'suspended';
+    const cutDate = company.contractEndDate || defaultFuture;
+    const isSuspendedManual = company.status === 'suspended';
+
+    // Fecha límite de gracia: 5 días tras la fecha de corte
+    let graceEndDate = cutDate;
+    try {
+      const parts = (cutDate || '').split('-');
+      if (parts.length === 3) {
+        const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        d.setDate(d.getDate() + 5);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        graceEndDate = `${y}-${m}-${day}`;
+      }
+    } catch(e) {}
 
     const msPerDay = 1000 * 60 * 60 * 24;
-    const diffDays = Math.ceil((new Date(endDate) - new Date(today)) / msPerDay);
+    const todayMs = new Date(today + 'T00:00:00').getTime();
+    const cutMs = new Date(cutDate + 'T00:00:00').getTime();
+    const graceMs = new Date(graceEndDate + 'T00:00:00').getTime();
+
+    const diffDays = Math.round((cutMs - todayMs) / msPerDay);
+    const graceDaysRemaining = Math.max(0, Math.round((graceMs - todayMs) / msPerDay));
+
+    const hasExpiredCut = today > cutDate;
+    const hasExpiredGrace = today > graceEndDate;
+
+    // Regla de corte y gracia (bloqueo solo tras 5 días de gracia post-corte)
+    const isBlocked = isSuspendedManual || (hasExpiredGrace && !!company.contractEndDate);
+    const isInGrace = !isBlocked && hasExpiredCut && !isSuspendedManual;
+    const isDueSoon = !isBlocked && !isInGrace && diffDays <= 5 && diffDays >= 0 && !isSuspendedManual;
+
+    let status = 'active';
+    let statusText = 'Al día';
+    if (isSuspendedManual) {
+      status = 'suspended';
+      statusText = 'Suspendida';
+    } else if (isBlocked) {
+      status = 'blocked';
+      statusText = 'Bloqueada por Pago';
+    } else if (isInGrace) {
+      status = 'in_grace';
+      statusText = `En periodo de gracia (${graceDaysRemaining}d restantes)`;
+    } else if (isDueSoon) {
+      status = 'due_soon';
+      statusText = `Vence en ${diffDays} días`;
+    }
 
     return {
-      isExpired,
+      isBlocked,
+      isExpired: isBlocked,
+      isInGrace,
+      isDueSoon,
       daysRemaining: Math.max(0, diffDays),
+      graceDaysRemaining,
+      cutDate,
+      endDate: cutDate,
+      graceEndDate,
       startDate: company.contractStartDate || today,
-      endDate,
-      plan: company.contractPlan || '1_year',
-      status: company.status || (isExpired ? 'expired' : 'active'),
+      plan: company.contractPlan || 'monthly',
+      monthlyFee: company.contractMonthlyFee || 250000,
+      monthlyFeeFormatted: '$250.000 COP',
+      status,
+      statusText,
     };
   },
 

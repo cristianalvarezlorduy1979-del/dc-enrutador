@@ -829,6 +829,12 @@
         } catch (err) {
           console.warn('Sesión de empresa guardada no válida:', err.message);
           clearCompanySession();
+          const errorEl = document.getElementById('companyAuthError');
+          const errorText = document.getElementById('companyAuthErrorText');
+          if (errorEl && errorText) {
+            errorEl.classList.remove('hidden');
+            errorText.innerText = err.message;
+          }
         }
       }
 

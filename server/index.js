@@ -42,11 +42,30 @@ app.get('/conductor', (req, res) => {
 });
 
 // ==================== FUNCIONES AUXILIARES ====================
+function addDaysToDateString(dateStr, days) {
+  try {
+    const parts = (dateStr || '').split('-');
+    if (parts.length === 3) {
+      const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      d.setDate(d.getDate() + days);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    const d = new Date(dateStr);
+    d.setDate(d.getDate() + days);
+    return d.toISOString().split('T')[0];
+  } catch(e) {
+    return dateStr;
+  }
+}
+
 function calculateContractEndDate(startDateStr, planDuration) {
-  const start = startDateStr ? new Date(startDateStr) : new Date();
+  const start = startDateStr ? new Date(startDateStr + 'T00:00:00') : new Date();
   const end = new Date(start);
 
-  if (planDuration === '30_days') {
+  if (planDuration === 'monthly' || planDuration === '30_days') {
     end.setDate(end.getDate() + 30);
   } else if (planDuration === '3_months') {
     end.setMonth(end.getMonth() + 3);
@@ -57,25 +76,69 @@ function calculateContractEndDate(startDateStr, planDuration) {
   } else {
     end.setDate(end.getDate() + 30);
   }
-  return end.toISOString().split('T')[0];
+  const y = end.getFullYear();
+  const m = String(end.getMonth() + 1).padStart(2, '0');
+  const d = String(end.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 }
 
 function checkContractStatus(company) {
   const today = new Date().toISOString().split('T')[0];
   const defaultFuture = '2028-12-31';
-  const endDate = company.contractEndDate || defaultFuture;
-  const isExpired = (today > endDate && !!company.contractEndDate) || company.status === 'suspended';
+  const cutDate = company.contractEndDate || defaultFuture;
+  const isSuspendedManual = company.status === 'suspended';
+
+  // Fecha límite de gracia: 5 días tras la fecha de corte
+  const graceEndDate = addDaysToDateString(cutDate, 5);
 
   const msPerDay = 1000 * 60 * 60 * 24;
-  const diffDays = Math.ceil((new Date(endDate) - new Date(today)) / msPerDay);
+  const todayMs = new Date(today + 'T00:00:00').getTime();
+  const cutMs = new Date(cutDate + 'T00:00:00').getTime();
+  const graceMs = new Date(graceEndDate + 'T00:00:00').getTime();
+
+  const diffDays = Math.round((cutMs - todayMs) / msPerDay);
+  const graceDaysRemaining = Math.max(0, Math.round((graceMs - todayMs) / msPerDay));
+
+  const hasExpiredCut = today > cutDate;
+  const hasExpiredGrace = today > graceEndDate;
+
+  // Bloqueo total tras los 5 días de gracia posteriores al corte
+  const isBlocked = isSuspendedManual || (hasExpiredGrace && !!company.contractEndDate);
+  const isInGrace = !isBlocked && hasExpiredCut && !isSuspendedManual;
+  const isDueSoon = !isBlocked && !isInGrace && diffDays <= 5 && diffDays >= 0 && !isSuspendedManual;
+
+  let status = 'active';
+  let statusText = 'Al día';
+  if (isSuspendedManual) {
+    status = 'suspended';
+    statusText = 'Suspendida';
+  } else if (isBlocked) {
+    status = 'blocked';
+    statusText = 'Bloqueada por Pago';
+  } else if (isInGrace) {
+    status = 'in_grace';
+    statusText = `En periodo de gracia (${graceDaysRemaining}d restantes)`;
+  } else if (isDueSoon) {
+    status = 'due_soon';
+    statusText = `Vence en ${diffDays} días`;
+  }
 
   return {
-    isExpired,
+    isBlocked,
+    isExpired: isBlocked,
+    isInGrace,
+    isDueSoon,
     daysRemaining: Math.max(0, diffDays),
+    graceDaysRemaining,
+    cutDate,
+    endDate: cutDate,
+    graceEndDate,
     startDate: company.contractStartDate || today,
-    endDate,
-    plan: company.contractPlan || '1_year',
-    status: company.status || (isExpired ? 'expired' : 'active'),
+    plan: company.contractPlan || 'monthly',
+    monthlyFee: company.contractMonthlyFee || 250000,
+    monthlyFeeFormatted: '$250.000 COP',
+    status,
+    statusText,
   };
 }
 
@@ -326,8 +389,8 @@ app.post('/api/companies/verify-driver', async (req, res) => {
     }
 
     const contract = checkContractStatus(company);
-    if (contract.isExpired) {
-      return res.status(403).json({ error: 'El servicio de esta empresa se encuentra suspendido o con contrato vencido.' });
+    if (contract.isBlocked || contract.isExpired) {
+      return res.status(403).json({ error: `El servicio de esta empresa se encuentra suspendido por falta de pago (mensualidad de ${contract.monthlyFeeFormatted} vencida y periodo de gracia finalizado). Realiza el pago en el portal corporativo para reactivar el acceso.` });
     }
 
     const canonicalId = (company.code || company.codigo || company._id).replace(/@gmail\.com$/, '');
@@ -345,7 +408,7 @@ app.post('/api/companies/verify-driver', async (req, res) => {
 
 app.post('/api/companies', async (req, res) => {
   try {
-    const { name, email, password, city = '', address = '', phone = '', code = '', contractPlan = '30_days' } = req.body;
+    const { name, email, password, city = '', address = '', phone = '', code = '', contractPlan = 'monthly', contractMonthlyFee = 250000 } = req.body;
     const cleanEmail = email ? email.trim().toLowerCase() : '';
     const companyCode = code.trim().toLowerCase() || name.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
 
@@ -374,6 +437,7 @@ app.post('/api/companies', async (req, res) => {
       code: companyCode,
       codigo: companyCode,
       contractPlan,
+      contractMonthlyFee: Number(contractMonthlyFee) || 250000,
       contractStartDate: today,
       contractEndDate: endDate,
       status: 'active',
@@ -404,7 +468,7 @@ app.put('/api/companies/:id', async (req, res) => {
 
 app.post('/api/companies/:id/renew', async (req, res) => {
   try {
-    const { planDuration } = req.body;
+    const { planDuration = 'monthly', monthlyFee = 250000 } = req.body;
     const db = getDB();
     const company = await db.collection('companies').findOne({ _id: req.params.id });
     if (!company) return res.status(404).json({ error: 'Empresa no encontrada.' });
@@ -413,19 +477,21 @@ app.post('/api/companies/:id/renew', async (req, res) => {
     const baseDate = (company.contractEndDate && company.contractEndDate > today) ? company.contractEndDate : today;
     const newEndDate = calculateContractEndDate(baseDate, planDuration);
 
+    const updateFields = {
+      contractPlan: planDuration,
+      contractMonthlyFee: Number(monthlyFee) || company.contractMonthlyFee || 250000,
+      contractEndDate: newEndDate,
+      status: 'active',
+      updatedAt: new Date().toISOString(),
+    };
+
     await db.collection('companies').updateOne(
       { _id: req.params.id },
-      {
-        $set: {
-          contractPlan: planDuration,
-          contractEndDate: newEndDate,
-          status: 'active',
-          updatedAt: new Date().toISOString(),
-        }
-      }
+      { $set: updateFields }
     );
 
-    res.json({ success: true, newEndDate });
+    const updatedCompany = { ...company, ...updateFields };
+    res.json({ success: true, contractEndDate: newEndDate, contract: checkContractStatus(updatedCompany) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
