@@ -1492,35 +1492,36 @@
       if (monDate) monDate.value = today;
       if (enrDate) enrDate.value = today;
 
-      // SSO: Detección de pase directo desde el Portal Central
+      // SSO: Detección de pase directo desde el Portal Central (vía Cookie Compartida)
       try {
-        const hash = window.location.hash || '';
-        if (hash && hash.includes('sso=')) {
-          const match = hash.match(/sso=([^&]+)/);
-          if (match && match[1]) {
-            const jsonStr = decodeURIComponent(escape(atob(decodeURIComponent(match[1]))));
-            const ssoData = JSON.parse(jsonStr);
-            if (window.history && window.history.replaceState) {
-              window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
-            }
-            if (ssoData && ssoData.u && ssoData.p && (Date.now() - ssoData.t < 300000)) {
-              const res = await window.FirebaseService.login(ssoData.u, ssoData.p);
-              currentUser = res;
-              localStorage.setItem('enrutador_session_user', JSON.stringify(res));
-              isMasterImpersonating = false;
-              localStorage.removeItem('enrutador_master_impersonating');
-              if (res.role === 'master') {
-                showMasterView();
-                return;
-              } else if (res.role === 'driver') {
-                window.location.href = res.redirectUrl || '/conductor.html';
-                return;
-              } else {
-                currentCompany = res.company;
-                localStorage.setItem('enrutador_session_company', JSON.stringify(res.company));
-                checkAndShowCompanyPortal(res.company);
-                return;
-              }
+        let ticketRaw = null;
+        const cookieMatch = document.cookie.match(/(?:^|;\s*)dc_sso_ticket=([^;]+)/);
+        if (cookieMatch && cookieMatch[1]) {
+          ticketRaw = cookieMatch[1];
+          const rootDomain = window.location.hostname.includes('dcasesoriaslatam.com') ? '; domain=.dcasesoriaslatam.com' : '';
+          document.cookie = `dc_sso_ticket=; path=/${rootDomain}; max-age=0;`;
+        }
+
+        if (ticketRaw) {
+          const jsonStr = decodeURIComponent(escape(atob(decodeURIComponent(ticketRaw))));
+          const ssoData = JSON.parse(jsonStr);
+          if (ssoData && ssoData.u && ssoData.p && (Date.now() - ssoData.t < 300000)) {
+            const res = await window.FirebaseService.login(ssoData.u, ssoData.p);
+            currentUser = res;
+            localStorage.setItem('enrutador_session_user', JSON.stringify(res));
+            isMasterImpersonating = false;
+            localStorage.removeItem('enrutador_master_impersonating');
+            if (res.role === 'master') {
+              showMasterView();
+              return;
+            } else if (res.role === 'driver') {
+              window.location.href = res.redirectUrl || '/conductor.html';
+              return;
+            } else {
+              currentCompany = res.company;
+              localStorage.setItem('enrutador_session_company', JSON.stringify(res.company));
+              checkAndShowCompanyPortal(res.company);
+              return;
             }
           }
         }
